@@ -1,3 +1,7 @@
+import os from 'os';
+import path from 'path';
+import { existsSync } from 'fs';
+
 // Shared constants for CapCut MCP Server
 
 export const API_BASE_URL = process.env.CAPCUT_API_URL || 'http://localhost:9001';
@@ -5,6 +9,20 @@ export const API_BASE_URL = process.env.CAPCUT_API_URL || 'http://localhost:9001
 // Directory where VectCutAPI stores its draft files before publishing to CapCut.
 // Override with the VECTCUT_DRAFT_DIR env var if the API runs from a different path.
 export const VECTCUT_DRAFT_DIR = process.env.VECTCUT_DRAFT_DIR || 'C:/capcut_project/capcut-mcp-back';
+
+// Where CapCut desktop keeps its projects.
+//   macOS:   ~/Movies/CapCut/User Data/Projects/com.lveditor.draft
+//   Windows: left empty, because VectCutAPI already copies saved drafts into
+//            %LOCALAPPDATA%\CapCut\User Data\Projects\com.lveditor.draft on its own.
+// Override with the CAPCUT_DRAFT_FOLDER env var.
+export function defaultCapcutDraftFolder(): string | undefined {
+  if (process.env.CAPCUT_DRAFT_FOLDER) return process.env.CAPCUT_DRAFT_FOLDER;
+  if (process.platform === 'darwin') {
+    const mac = path.join(os.homedir(), 'Movies', 'CapCut', 'User Data', 'Projects', 'com.lveditor.draft');
+    if (existsSync(mac)) return mac;
+  }
+  return undefined;
+}
 export const CHARACTER_LIMIT = 15000;
 export const DEFAULT_FPS = 30;
 export const DEFAULT_VIDEO_RESOLUTION = {

@@ -62,7 +62,10 @@ export class CapCutApiClient {
       };
 
       const response = await this.client.request<ApiResponse<T>>(config);
-      return response.data;
+      // VectCutAPI returns its payload as `output`; older builds used `result`. Accept both.
+      const body = response.data as ApiResponse<T> & { output?: T };
+      if (body && body.result === undefined && body.output !== undefined) body.result = body.output;
+      return body;
     } catch (error) {
       if (error instanceof Error) {
         return {
@@ -114,8 +117,12 @@ export class CapCutApiClient {
     return this.request('/add_sticker', 'POST', data);
   }
 
-  async saveDraft(draftId: string) {
-    return this.request('/save_draft', 'POST', { draft_id: draftId });
+  async saveDraft(draftId: string, draftFolder?: string) {
+    // With a folder, VectCutAPI writes the project straight into it, so its own copy step is turned off.
+    const body = draftFolder
+      ? { draft_id: draftId, draft_folder: draftFolder, auto_deploy: false }
+      : { draft_id: draftId };
+    return this.request('/save_draft', 'POST', body);
   }
 
   async getDuration(url: string) {

@@ -3,7 +3,7 @@
 import path from 'path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { apiClient } from '../services/api-client.js';
-import { VECTCUT_DRAFT_DIR } from '../constants.js';
+import { VECTCUT_DRAFT_DIR, defaultCapcutDraftFolder } from '../constants.js';
 import { publishDraftToCapcut } from '../utils/publish-draft.js';
 import { ResponseFormat } from '../types.js';
 import {
@@ -537,9 +537,10 @@ Returns:
     "status": "saved"
   }
 
-The draft folder starts with "dfd_" and should be copied to:
-- Windows: C:\\Users\\<username>\\AppData\\Local\\CapCut\\User Data\\Projects\\Draft Content
-- macOS: ~/Library/Containers/com.lemon.lvpro/Data/Documents/JianyingPro/User Data/Projects/Draft Content`,
+On macOS the project is written straight into CapCut's projects folder
+(~/Movies/CapCut/User Data/Projects/com.lveditor.draft). On Windows VectCutAPI copies it into
+%LOCALAPPDATA%\\CapCut\\User Data\\Projects\\com.lveditor.draft. Pass draft_folder to save somewhere else.
+Restart CapCut if the project does not appear on its home screen.`,
       inputSchema: SaveDraftSchema,
       annotations: {
         readOnlyHint: false,
@@ -550,7 +551,7 @@ The draft folder starts with "dfd_" and should be copied to:
     },
     async (params: SaveDraftInput) => {
       try {
-        const response = await apiClient.saveDraft(params.draft_id);
+        const response = await apiClient.saveDraft(params.draft_id, params.draft_folder ?? defaultCapcutDraftFolder());
 
         if (!response.success || !response.result) {
           throw new Error(response.error || 'Failed to save draft');

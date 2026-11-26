@@ -31,8 +31,9 @@ async function copyDir(src: string, dest: string): Promise<void> {
 }
 
 // Convert a forward-slash path to backslash (CapCut stores Windows paths).
+// On macOS and Linux paths are left as they are.
 function toWin(p: string): string {
-  return p.replace(/\//g, '\\');
+  return process.platform === 'win32' ? p.replace(/\//g, '\\') : p;
 }
 
 export async function publishDraftToCapcut(params: PublishDraftParams): Promise<string> {
@@ -81,12 +82,12 @@ export async function publishDraftToCapcut(params: PublishDraftParams): Promise<
     draft_cloud_template_id: '',
     draft_cloud_tutorial_info: '',
     draft_cloud_videocut_purchase_info: '',
-    draft_cover:     `${winDestDir}\\draft_cover.jpg`,
+    draft_cover:     path.join(winDestDir, 'draft_cover.jpg'),
     draft_fold_path: winDestDir,
     draft_id:        meta.draft_id as string,
     draft_is_ai_shorts: false,
     draft_is_invisible: false,
-    draft_json_file: `${winDestDir}\\draft_content.json`,
+    draft_json_file: path.join(winDestDir, 'draft_content.json'),
     draft_name:      draftName,
     draft_new_version: '',
     draft_root_path: toWin(capcutDraftFolder),

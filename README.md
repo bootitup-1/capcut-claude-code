@@ -1,415 +1,105 @@
-# CapCut MCP Server — Extended
+# CapCut for Claude Code
 
-An extended MCP (Model Context Protocol) server for automating 
-CapCut video editing through Claude Code. Supports parametrized 
-typography, animation presets, and full talking-head production workflows.
+Lets Claude Code build CapCut projects for you. You describe the video in plain words, Claude adds the clips, titles,
+captions and music, and the project appears in CapCut desktop ready to finish and export.
 
-## Based on
+This is an unofficial community tool. It is not made or endorsed by CapCut or ByteDance. It writes CapCut project
+files on your computer; it does not export video. You finish and export in CapCut.
 
-This project is a fork and extension of 
-[capcut-mcp-server](https://github.com/atx-guy/capcut-mcp-server) 
-by [@atx-guy](https://github.com/atx-guy), licensed under MIT.
+## What this version fixes
 
-All original tools have been preserved and extended with:
-- Parametrized typography system (font, size, position, color)
-- Animation presets library
-- Talking head production preset
-- Reels/Shorts workflow preset
-- Subtitle style system
+This is a fork of [capcut-mcp-server-extended](https://github.com/MigueDuque/capcut-mcp-server-extended), which is a
+fork of [capcut-mcp-server](https://github.com/atx-guy/capcut-mcp-server). Both are MIT licensed and all their tools
+are kept. This version changes four things:
+
+- **It works with the current VectCutAPI.** The helper program now returns its results under a different name, which
+  made every standard tool fail with "Failed to create draft". Both names are accepted now.
+- **Clips can follow one another.** `capcut_add_video` and `capcut_add_audio` take `target_start`, the position on the
+  timeline, and `track_name`. Before, every clip landed at zero and a second clip was rejected as overlapping.
+- **Saving works on a Mac.** `capcut_save_draft` writes the project straight into CapCut's projects folder on macOS.
+  Before, a Mac user had to find the project folder and copy it by hand.
+- **No Windows-only file paths** are written on macOS.
+
+## What you need
+
+- CapCut desktop, opened at least once
+- [Claude Code](https://claude.com/claude-code)
+- Node.js 18 or newer
+- Python 3 and git
+
+## Install
+
+There are two parts: a helper program that knows CapCut's project format, and this server that connects it to Claude Code.
+
+**1. The helper program (VectCutAPI).** Leave it running in its own terminal window while you use the plugin.
+
+```bash
+git clone https://github.com/sun-guannan/VectCutAPI.git
+cd VectCutAPI
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp config.json.example config.json
+python capcut_server.py
+```
+
+It says `Running on http://127.0.0.1:9001` when it is ready.
+
+**2. This server.** In a second terminal window:
+
+```bash
+git clone https://github.com/bootitup-1/capcut-claude-code.git
+cd capcut-claude-code
+npm install
+npm run build
+claude mcp add capcut -- node "$PWD/dist/index.js"
+```
+
+On Windows PowerShell, replace the last line with:
+
+```powershell
+claude mcp add capcut -- node "$((Get-Location).Path)\dist\index.js"
+```
+
+**3. Check it.** Start `claude`, type `/mcp`, and confirm `capcut` is connected.
+
+## Use it
+
+Ask Claude Code in plain words. Give full paths to your files.
+
+> Make a 1920 by 1080 CapCut project. Add /Users/me/Desktop/intro.mp4 from 0 to 6 seconds, then
+> /Users/me/Desktop/demo.mp4 from 0 to 5 seconds right after it. Put the title "My first cut" over the first clip, then save it.
+
+When Claude says it has saved, open CapCut. The project is on the home screen, at the end of the list, named with an id
+that starts with `dfd_`. If CapCut was already open, quit and reopen it.
+
+## Where projects are saved
+
+| System | Folder |
+|---|---|
+| macOS | `~/Movies/CapCut/User Data/Projects/com.lveditor.draft` |
+| Windows | `%LOCALAPPDATA%\CapCut\User Data\Projects\com.lveditor.draft` |
+
+To save somewhere else, set `CAPCUT_DRAFT_FOLDER` or pass `draft_folder` to `capcut_save_draft`.
+
+## What has been tested
+
+A project with two clips in sequence and a title was built through this server and opened in CapCut 9.5.0 on macOS.
+Windows has not been tested with this version. The word-by-word caption tool (`capcut_edit_draft_words`) and the Python
+helpers in `utils_py/` have not been tested here.
+
+CapCut's project format is private and can change with any CapCut update. If a project stops opening after an update,
+that is the likely cause.
 
 ## Tools
 
-| Tool | Description |
-|------|-------------|
-| `capcut_create_draft` | Create a new project with custom dimensions and fps |
-| `capcut_add_video` | Add video clip with timing, transitions and speed |
-| `capcut_add_audio` | Add audio with volume and fade effects |
-| `capcut_add_text` | Add styled text with fonts, colors and animations |
-| `capcut_add_subtitle` | Import SRT subtitles with custom styling |
-| `capcut_add_effect` | Apply visual effects |
-| `capcut_save_draft` | Save project to CapCut drafts folder |
-| `capcut_talking_head` | Full talking head preset (one command) |
+`capcut_create_draft`, `capcut_add_video`, `capcut_add_audio`, `capcut_add_text`, `capcut_add_image`,
+`capcut_add_subtitle`, `capcut_add_keyframe`, `capcut_add_effect`, `capcut_add_sticker`, `capcut_add_animated_text`,
+`capcut_edit_draft_words`, `capcut_get_duration`, `capcut_save_draft`.
 
-## Requirements
+The original project's full documentation is kept in [docs/ORIGINAL_README.md](docs/ORIGINAL_README.md).
 
-- Node.js 18+
-- Claude Code
-- CapCut (Windows or Mac)
+## Licence
 
-## Installation
-```bash
-git clone https://github.com/TU_USUARIO/capcut-mcp-server-pro
-cd capcut-mcp-server-pro
-npm install
-npm run build
-claude mcp add capcut -- node /ruta/dist/index.js
-```
-
-## Usage
-```bash
-claude
-> Crea un proyecto talking head con el video en C:/grabacion.mp4, 
-  subtítulos en blanco, fuente Montserrat 72px, y guárdalo en CapCut
-```
-
-## License
-
-MIT — see [LICENSE](LICENSE)
-
-# CapCut MCP Server
-
-A professional Model Context Protocol (MCP) server for **CapCut Pro** video editing automation. This server enables AI assistants and applications to create and edit videos programmatically through CapCut's powerful editing capabilities.
-
-## 🎬 Features
-
-- **Complete Video Editing Suite**: Create drafts, add videos, audio, text, images, effects, and more
-- **Professional Tools**: 11 specialized tools for video production workflows
-- **Type-Safe**: Built with TypeScript for reliability and excellent IDE support
-- **Flexible Transport**: Supports both stdio (local) and HTTP (remote) connections
-- **Input Validation**: Comprehensive Zod schemas with helpful error messages
-- **Dual Output Formats**: JSON for machines, Markdown for humans
-
-## 📋 Prerequisites
-
-Before using this MCP server, you need to have the **VectCutAPI** (CapCut API server) running:
-
-1. **Install VectCutAPI**:
-   ```bash
-   git clone https://github.com/sun-guannan/VectCutAPI.git
-   cd VectCutAPI
-   pip install -r requirements.txt
-   ```
-
-2. **Start the API Server**:
-   ```bash
-   python capcut_server.py
-   ```
-   The server will start on `http://localhost:9001` by default.
-
-## 🚀 Installation
-
-### Option 1: Install from npm (once published)
-```bash
-npm install -g capcut-mcp-server
-```
-
-### Option 2: Build from Source
-```bash
-# Clone this repository
-git clone <your-repo-url>
-cd capcut-mcp-server
-
-# Install dependencies
-npm install
-
-# Build the project
-npm run build
-
-# Test the server
-npm start
-```
-
-## 🔧 Configuration
-
-### For Claude Desktop
-
-Add to your Claude Desktop config file:
-
-**macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
-**Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
-
-```json
-{
-  "mcpServers": {
-    "capcut": {
-      "command": "node",
-      "args": ["/absolute/path/to/capcut-mcp-server/dist/index.js"],
-      "env": {
-        "CAPCUT_API_URL": "http://localhost:9001"
-      }
-    }
-  }
-}
-```
-
-### For Other MCP Clients
-
-The server supports two transport modes:
-
-#### Stdio Mode (Default - Local Integration)
-```bash
-node dist/index.js
-```
-
-#### HTTP Mode (Remote Access)
-```bash
-TRANSPORT=http PORT=3000 node dist/index.js
-```
-
-## 🛠️ Available Tools
-
-### 1. `capcut_create_draft`
-Create a new video editing project with custom dimensions and frame rate.
-
-**Example**:
-```typescript
-{
-  "width": 1920,
-  "height": 1080,
-  "fps": 30
-}
-```
-
-### 2. `capcut_add_video`
-Add video clips with transitions, speed control, and volume adjustments.
-
-**Example**:
-```typescript
-{
-  "draft_id": "abc123",
-  "video_url": "https://example.com/video.mp4",
-  "start": 0,
-  "end": 10,
-  "volume": 0.8,
-  "transition": "fade_in",
-  "speed": 1.0
-}
-```
-
-### 3. `capcut_add_audio`
-Add background music or sound effects with fade in/out.
-
-**Example**:
-```typescript
-{
-  "draft_id": "abc123",
-  "audio_url": "https://example.com/music.mp3",
-  "start": 0,
-  "end": 30,
-  "volume": 0.5,
-  "fade_in": 2,
-  "fade_out": 2
-}
-```
-
-### 4. `capcut_add_text`
-Add styled text overlays with animations, shadows, and backgrounds.
-
-**Example**:
-```typescript
-{
-  "draft_id": "abc123",
-  "text": "Welcome!",
-  "start": 0,
-  "end": 3,
-  "font_size": 72,
-  "font_color": "#FFFFFF",
-  "background_color": "#000000",
-  "shadow_enabled": true,
-  "animation": "fade_in"
-}
-```
-
-### 5. `capcut_add_image`
-Add image overlays with positioning, scaling, and rotation.
-
-**Example**:
-```typescript
-{
-  "draft_id": "abc123",
-  "image_url": "https://example.com/logo.png",
-  "start": 0,
-  "end": 5,
-  "position_x": 0.9,
-  "position_y": 0.1,
-  "scale": 0.3
-}
-```
-
-### 6. `capcut_add_subtitle`
-Import subtitles from SRT format with custom styling.
-
-**Example**:
-```typescript
-{
-  "draft_id": "abc123",
-  "srt_content": "1\n00:00:01,000 --> 00:00:03,000\nWelcome to my video",
-  "font_size": 36,
-  "font_color": "#FFFFFF",
-  "background_enabled": true
-}
-```
-
-### 7. `capcut_add_keyframe`
-Create smooth animations using keyframe interpolation.
-
-**Example**:
-```typescript
-{
-  "draft_id": "abc123",
-  "track_name": "main",
-  "property_types": ["scale_x", "scale_y"],
-  "times": [0, 2, 4],
-  "values": ["1.0", "1.5", "1.0"]
-}
-```
-
-### 8. `capcut_add_effect`
-Apply visual effects like blur, brightness, saturation, etc.
-
-**Example**:
-```typescript
-{
-  "draft_id": "abc123",
-  "effect_name": "blur",
-  "start": 0,
-  "end": 2,
-  "intensity": 0.7
-}
-```
-
-### 9. `capcut_add_sticker`
-Add decorative stickers or emojis.
-
-**Example**:
-```typescript
-{
-  "draft_id": "abc123",
-  "sticker_url": "https://example.com/emoji.png",
-  "start": 1,
-  "end": 5,
-  "position_x": 0.9,
-  "position_y": 0.1,
-  "scale": 0.2
-}
-```
-
-### 10. `capcut_save_draft`
-Save the draft to import into CapCut application.
-
-**Example**:
-```typescript
-{
-  "draft_id": "abc123"
-}
-```
-
-### 11. `capcut_get_duration`
-Get duration and metadata of media files.
-
-**Example**:
-```typescript
-{
-  "url": "https://example.com/video.mp4"
-}
-```
-
-## 📖 Usage Examples
-
-### Complete Video Creation Workflow
-
-```typescript
-// 1. Create a new draft
-const draft = await capcut_create_draft({
-  width: 1920,
-  height: 1080,
-  fps: 30
-});
-
-// 2. Add background video
-await capcut_add_video({
-  draft_id: draft.draft_id,
-  video_url: "https://example.com/background.mp4",
-  start: 0,
-  end: 10,
-  volume: 0.6
-});
-
-// 3. Add title text
-await capcut_add_text({
-  draft_id: draft.draft_id,
-  text: "Amazing Video",
-  start: 1,
-  end: 4,
-  font_size: 72,
-  animation: "fade_in"
-});
-
-// 4. Add background music
-await capcut_add_audio({
-  draft_id: draft.draft_id,
-  audio_url: "https://example.com/music.mp3",
-  start: 0,
-  end: 10,
-  volume: 0.5
-});
-
-// 5. Add zoom animation
-await capcut_add_keyframe({
-  draft_id: draft.draft_id,
-  track_name: "main",
-  property_types: ["scale_x", "scale_y"],
-  times: [0, 5, 10],
-  values: ["1.0", "1.2", "1.0"]
-});
-
-// 6. Save the draft
-const result = await capcut_save_draft({
-  draft_id: draft.draft_id
-});
-
-console.log(`Draft saved to: ${result.draft_url}`);
-```
-
-## 🎯 Use Cases
-
-- **AI-Powered Video Generation**: Let AI assistants create complete video projects
-- **Batch Video Production**: Automate creation of multiple videos from templates
-- **Social Media Content**: Generate TikTok, Reels, and YouTube Shorts automatically
-- **Educational Content**: Create tutorial videos with synchronized text and audio
-- **Marketing Automation**: Generate promotional videos at scale
-
-## 🔍 Troubleshooting
-
-### Server Not Responding
-- Ensure VectCutAPI server is running on port 9001
-- Check `CAPCUT_API_URL` environment variable is correct
-- Verify network connectivity to the API server
-
-### Build Errors
-```bash
-# Clean and rebuild
-rm -rf dist node_modules package-lock.json
-npm install
-npm run build
-```
-
-### Media Files Not Found
-- Ensure all media URLs are accessible
-- Use direct links to files (avoid redirects)
-- Check file format is supported
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📄 License
-
-MIT License - feel free to use this in your projects!
-
-## 🙏 Acknowledgments
-
-- Built on top of [VectCutAPI](https://github.com/sun-guannan/VectCutAPI) by sun-guannan
-- Uses the [Model Context Protocol](https://modelcontextprotocol.io/) specification
-- Powered by [Anthropic's MCP SDK](https://github.com/modelcontextprotocol/typescript-sdk)
-
-## 📞 Support
-
-For issues related to:
-- **This MCP Server**: Open an issue in this repository
-- **VectCutAPI**: Visit https://github.com/sun-guannan/VectCutAPI
-- **CapCut Application**: Contact CapCut support
-
----
-
-**Note**: This is an unofficial MCP server for CapCut Pro. It requires the VectCutAPI backend to function. CapCut is a trademark of Bytedance Ltd.
+MIT. See [LICENSE](LICENSE). Original work by [@atx-guy](https://github.com/atx-guy) and
+[@MigueDuque](https://github.com/MigueDuque). VectCutAPI is by [@sun-guannan](https://github.com/sun-guannan).

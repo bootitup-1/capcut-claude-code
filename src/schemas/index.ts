@@ -67,6 +67,13 @@ export const AddVideoSchema = z.object({
     .max(10, 'Speed must not exceed 10x')
     .default(1.0)
     .describe('Playback speed multiplier'),
+  target_start: z.number()
+    .min(0, 'Timeline position must be non-negative')
+    .default(0)
+    .describe('Where the clip starts on the timeline, in seconds. Use the end of the previous clip to place clips one after another'),
+  track_name: z.string()
+    .optional()
+    .describe('Track to place the clip on. Use a different name to layer clips that overlap in time'),
   response_format: ResponseFormatSchema
 }).strict();
 
@@ -95,6 +102,13 @@ export const AddAudioSchema = z.object({
     .min(0)
     .default(0)
     .describe('Fade out duration in seconds'),
+  target_start: z.number()
+    .min(0, 'Timeline position must be non-negative')
+    .default(0)
+    .describe('Where the clip starts on the timeline, in seconds. Use the end of the previous clip to place clips one after another'),
+  track_name: z.string()
+    .optional()
+    .describe('Track to place the clip on. Use a different name to layer clips that overlap in time'),
   response_format: ResponseFormatSchema
 }).strict();
 
@@ -308,6 +322,9 @@ export const SaveDraftSchema = z.object({
   draft_id: z.string()
     .min(1, 'Draft ID is required')
     .describe('The ID of the draft to save'),
+  draft_folder: z.string()
+    .optional()
+    .describe('CapCut projects folder to save into. Leave empty to use the default for this computer'),
   response_format: ResponseFormatSchema
 }).strict();
 
