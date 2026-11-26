@@ -1,0 +1,70 @@
+name: Install and build a project
+
+# Follows the README's install on Windows, macOS and Linux, then builds a real CapCut project through the connector.
+# It cannot open CapCut, so it proves everything up to the saved project.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg if it is missing
+        run: |
+          if command -v ffprobe >/dev/null 2>&1; then echo "ffmpeg already present"; exit 0; fi
+          case "$RUNNER_OS" in
+            Windows) choco install ffmpeg -y --no-progress ;;
+            macOS)   brew install ffmpeg ;;
+            Linux)   sudo apt-get update && sudo apt-get install -y ffmpeg ;;
+          esac
+
+      - name: Step 1 of the README, the helper program
+        run: |
+          git clone --depth 1 https://github.com/sun-guannan/VectCutAPI.git ../VectCutAPI
+          cd ../VectCutAPI
+          python -m venv .venv
+          if [ "$RUNNER_OS" = "Windows" ]; then source .venv/Scripts/activate; else source .venv/bin/activate; fi
+          pip install -r requirements.txt
+          cp config.json.example config.json
+
+      - name: Step 2 of the README, the connector
+        run: |
+          npm install
+          npm run build
+
+      - name: Build a project from two local clips
+        run: |
+          export PATH="$PATH:/c/ProgramData/chocolatey/bin"
+          mkdir -p ../media ../projects
+          ffmpeg -v error -y -f lavfi -i "testsrc2=size=1920x1080:rate=30:duration=6" -pix_fmt yuv420p ../media/intro.mp4
+          ffmpeg -v error -y -f lavfi -i "smptebars=size=1920x1080:rate=30:duration=5" -pix_fmt yuv420p ../media/demo.mp4
+          ( cd ../VectCutAPI
+            if [ "$RUNNER_OS" = "Windows" ]; then source .venv/Scripts/activate; else source .venv/bin/activate; fi
+            python capcut_server.py > ../helper.log 2>&1 & )
+          for i in $(seq 1 60); do
+            if curl -s -o /dev/null http://127.0.0.1:9001/; then echo "helper is up after ${i}s"; break; fi
+            sleep 1
+          done
+          node test/smoke.mjs ../media/intro.mp4 ../media/demo.mp4 ../projects
+
+      - name: Helper log
+        if: always()
+        run: tail -n 60 ../helper.log || true
