@@ -90,11 +90,12 @@ To save somewhere else, set `CAPCUT_DRAFT_FOLDER` or pass `draft_folder` to `cap
 
 On macOS the install was followed from this README: the helper and this server built, and Claude Code's `/mcp` listed
 `capcut` as connected with 13 tools. A project with two local clips in sequence and a title was built through this
-server, and one built the same way opened in CapCut 9.5.0. Windows has not been tested with this version. The word-by-word caption tool (`capcut_edit_draft_words`) and the Python
+server, and one built the same way opened in CapCut 9.5.0. On Windows, the install and a
+project build pass in the automated test below; opening the project in CapCut on Windows has not been tested. The word-by-word caption tool (`capcut_edit_draft_words`) and the Python
 helpers in `utils_py/` have not been tested here.
 
-The install and a project build are also run automatically on Windows, macOS and Linux by the test in
-`.github/workflows/test.yml` (see the Actions tab). That test cannot open CapCut.
+The install and a project build are run automatically on Windows, macOS and Linux by the test in
+`.github/workflows/test.yml` (see the Actions tab), and pass on all three. That test cannot open CapCut.
 
 CapCut's project format is private and can change with any CapCut update. If a project stops opening after an update,
 that is the likely cause.
