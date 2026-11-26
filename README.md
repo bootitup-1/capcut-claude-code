@@ -28,6 +28,8 @@ are kept. This version changes five things:
 - [Claude Code](https://claude.com/claude-code)
 - Node.js 18 or newer
 - Python 3 and git
+- ffmpeg, recommended. The helper uses it to read each clip's size and length. Without it the project is still
+  built, but every clip is assumed to be 1920 by 1080.
 
 ## Install
 
@@ -90,6 +92,9 @@ On macOS the install was followed from this README: the helper and this server b
 `capcut` as connected with 13 tools. A project with two local clips in sequence and a title was built through this
 server, and one built the same way opened in CapCut 9.5.0. Windows has not been tested with this version. The word-by-word caption tool (`capcut_edit_draft_words`) and the Python
 helpers in `utils_py/` have not been tested here.
+
+The install and a project build are also run automatically on Windows, macOS and Linux by the test in
+`.github/workflows/test.yml` (see the Actions tab). That test cannot open CapCut.
 
 CapCut's project format is private and can change with any CapCut update. If a project stops opening after an update,
 that is the likely cause.
