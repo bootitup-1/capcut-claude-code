@@ -10,7 +10,7 @@ files on your computer; it does not export video. You finish and export in CapCu
 
 This is a fork of [capcut-mcp-server-extended](https://github.com/MigueDuque/capcut-mcp-server-extended), which is a
 fork of [capcut-mcp-server](https://github.com/atx-guy/capcut-mcp-server). Both are MIT licensed and all their tools
-are kept. This version changes four things:
+are kept. This version changes five things:
 
 - **It works with the current VectCutAPI.** The helper program now returns its results under a different name, which
   made every standard tool fail with "Failed to create draft". Both names are accepted now.
@@ -18,6 +18,8 @@ are kept. This version changes four things:
   timeline, and `track_name`. Before, every clip landed at zero and a second clip was rejected as overlapping.
 - **Saving works on a Mac.** `capcut_save_draft` writes the project straight into CapCut's projects folder on macOS.
   Before, a Mac user had to find the project folder and copy it by hand.
+- **Files on your computer work.** The media tools accept a full file path such as `/Users/me/Desktop/clip.mp4`, or
+  `~/Desktop/clip.mp4`. Before, they only accepted web addresses and rejected a local file with "Must be a valid URL".
 - **No Windows-only file paths** are written on macOS.
 
 ## What you need
@@ -84,8 +86,9 @@ To save somewhere else, set `CAPCUT_DRAFT_FOLDER` or pass `draft_folder` to `cap
 
 ## What has been tested
 
-A project with two clips in sequence and a title was built through this server and opened in CapCut 9.5.0 on macOS.
-Windows has not been tested with this version. The word-by-word caption tool (`capcut_edit_draft_words`) and the Python
+On macOS the install was followed from this README: the helper and this server built, and Claude Code's `/mcp` listed
+`capcut` as connected with 13 tools. A project with two local clips in sequence and a title was built through this
+server, and one built the same way opened in CapCut 9.5.0. Windows has not been tested with this version. The word-by-word caption tool (`capcut_edit_draft_words`) and the Python
 helpers in `utils_py/` have not been tested here.
 
 CapCut's project format is private and can change with any CapCut update. If a project stops opening after an update,

@@ -1,3 +1,6 @@
+import os from 'os';
+import path from 'path';
+import { existsSync } from 'fs';
 // Zod validation schemas for CapCut MCP tools
 
 import { z } from 'zod';
@@ -15,9 +18,19 @@ export const ResponseFormatSchema = z.nativeEnum(ResponseFormat)
   .default(ResponseFormat.MARKDOWN)
   .describe("Output format: 'markdown' for human-readable or 'json' for machine-readable");
 
+// A media source is either a web address or a file on this computer.
+// "~/clip.mp4" is expanded to the home folder. A local file must exist, so a typo is caught here, not inside CapCut.
+function expandHome(p: string): string {
+  return p === '~' || p.startsWith('~/') ? path.join(os.homedir(), p.slice(1)) : p;
+}
 const UrlSchema = z.string()
-  .url('Must be a valid URL')
-  .describe('URL to the media file');
+  .min(1, 'A file path or URL is required')
+  .transform(expandHome)
+  .refine(
+    (v) => /^https?:\/\//i.test(v) || (path.isAbsolute(v) && existsSync(v)),
+    { message: 'Must be an http(s) URL or the full path of a file that exists on this computer, for example /Users/me/Desktop/clip.mp4' }
+  )
+  .describe('Full path of a media file on this computer (for example /Users/me/Desktop/clip.mp4), or an http(s) URL');
 
 // Draft creation schema
 export const CreateDraftSchema = z.object({
