@@ -56,14 +56,16 @@ git clone https://github.com/bootitup-1/capcut-claude-code.git
 cd capcut-claude-code
 npm install
 npm run build
-claude mcp add capcut -- node "$PWD/dist/index.js"
+claude mcp add --scope user capcut -- node "$PWD/dist/index.js"
 ```
 
 On Windows PowerShell, replace the last line with:
 
 ```powershell
-claude mcp add capcut -- node "$((Get-Location).Path)\dist\index.js"
+claude mcp add --scope user capcut -- node "$((Get-Location).Path)\dist\index.js"
 ```
+
+`--scope user` makes the connector available in every folder. Without it, Claude Code only shows it in the folder where you ran the command. If you installed before this was added, run `claude mcp remove capcut` in this folder, then the `claude mcp add` line again.
 
 **3. Check it.** Start `claude`, type `/mcp`, and confirm `capcut` is connected.
 
